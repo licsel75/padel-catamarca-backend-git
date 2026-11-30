@@ -36,6 +36,12 @@ export const protect = async (req, res, next) => {
 
       //  Todo está en orden: llamo a next() para cederle el control al siguiente middleware  o al controlador
       return next();
+
+
+
+
+
+      
     } catch (error) {
       // Capturo errores de firma inválida, token malformado o token expirado (TokenExpiredError)
       return res.status(401).json({ mensaje: 'Token no válido o expirado' });

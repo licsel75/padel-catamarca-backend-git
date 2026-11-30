@@ -9,9 +9,9 @@ const router = express.Router();
 router.get('/', clubController.getAll);
 router.get('/:id', clubController.getOne);
 
-// Rutas protegidas (Solo organizadores y admins)
-router.post('/', protect, authorize('organizador', 'admin'), clubController.create);
-router.put('/:id', protect, authorize('organizador', 'admin'), clubController.update);
-router.delete('/:id', protect, authorize('organizador', 'admin'), clubController.remove);
+// Rutas protegidas (Solo dueño_club y admins)
+router.post('/', protect, authorize('dueño_club', 'admin'), clubController.create);//CREAR 
+router.put('/:id', protect, authorize('dueño_club', 'admin'), clubController.update);//ACTUALIZAR
+router.delete('/:id', protect, authorize('admin'), clubController.remove);// ELIMINAR
 
 export default router;

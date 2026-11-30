@@ -40,7 +40,9 @@ export const remove = async (req, res) => {
   }
 };
 
-// 👇 5. NUEVA FUNCIÓN: Destacar/Quitar Destacado (Solo Admin) 👇
+
+
+//  5. NUEVA FUNCIÓN: Destacar/Quitar Destacado (Solo Admin) 
 export const toggleDestacado = async (req, res) => {
   try {
     const perfil = await profesorService.toggleDestacadoProfesor(req.params.id, req.user);

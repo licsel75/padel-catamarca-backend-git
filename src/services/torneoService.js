@@ -11,32 +11,39 @@ import Club from '../models/Club.js';
 
 
 export const createTorneo = async (data, userId) => {
-  // 1. Integridad referencial: verifico en la BD que todos los IDs de clubes enviados realmente existan.
-  // Comparo la cantidad de resultados encontrados con el largo del array recibido para detectar IDs falsos o borrados.
+  // 1. Integridad referencial
   const clubesExisten = await Club.find({ '_id': { $in: data.clubes } });
   if (clubesExisten.length !== data.clubes.length) {
     throw new Error('Uno o más clubes no existen');
   }
 
-  // 2. Regla de negocio temporal: aunque el frontend valide fechas, en el backend vuelvo a garantizar
-  // que el torneo no termine antes de empezar.
+  // 2. Reglas de negocio temporales y de negocio
   const inicio = new Date(data.fechaInicio);
   const fin = new Date(data.fechaFin);
-  
+
   if (fin < inicio) {
     throw new Error('La fecha de fin no puede ser anterior a la fecha de inicio');
   }
 
+  if (data.fechaLimiteInscripcion) {
+    const limite = new Date(data.fechaLimiteInscripcion);
+    if (limite > inicio) {
+      throw new Error('La fecha límite de inscripción no puede ser posterior al inicio del torneo');
+    }
+  }
 
+  if (data.precioInscripcion !== undefined && Number(data.precioInscripcion) < 0) {
+    throw new Error('El precio de inscripción no puede ser negativo');
+  }
 
-  
+  // 3. Persistencia segura (ignoro cualquier 'usuario' que venga en data)
+  const { usuario, _id, ...datosLimpios } = data;
 
-  // 3. Persistencia: creo el documento asociándolo explícitamente al 'userId' extraído del token JWT
-  // (nunca confío en un userId que venga en el body para evitar suplantación de identidad).
-  const nuevoTorneo = await Torneo.create({ 
-    ...data,
+  const nuevoTorneo = await Torneo.create({
+    ...datosLimpios,
     usuario: userId
   });
+
   return nuevoTorneo;
 };
 
@@ -82,19 +89,36 @@ export const getTorneoById = async (id) => {
 };
 
 export const updateTorneo = async (id, data, user) => {
-  // Primero verifico que el recurso exista antes de intentar modificarlo
   const torneo = await Torneo.findById(id);
   if (!torneo) throw new Error('Torneo no encontrado');
 
-  // Control de propiedad (Ownership): el middleware 'authorize' solo verificó el rol general,
-  // pero acá valido que el usuario sea realmente el dueño de este torneo (o un 'admin' con acceso total).
-  // Uso .toString() porque en Mongoose 'torneo.usuario' es un ObjectId y 'user.id' es un string.
+  // Control de propiedad (Ownership)
   if (user.rol !== 'admin' && torneo.usuario.toString() !== user.id) {
     throw new Error('No tenés permiso para editar un torneo que no creaste');
   }
 
-  // Uso { new: true } para que Mongoose me devuelva el documento ya actualizado y no la versión anterior
-  return await Torneo.findByIdAndUpdate(id, data, { new: true });
+  // Valido coherencia de fechas al editar (tomando las nuevas o conservando las actuales)
+  const inicio = data.fechaInicio ? new Date(data.fechaInicio) : torneo.fechaInicio;
+  const fin = data.fechaFin ? new Date(data.fechaFin) : torneo.fechaFin;
+
+  if (fin < inicio) {
+    throw new Error('La fecha de fin no puede ser anterior a la fecha de inicio');
+  }
+
+  if (data.fechaLimiteInscripcion) {
+    const limite = new Date(data.fechaLimiteInscripcion);
+    if (limite > inicio) {
+      throw new Error('La fecha límite de inscripción no puede ser posterior al inicio del torneo');
+    }
+  }
+
+  // Bloqueo cambio de dueño (_id o usuario) por mass assignment y activo runValidators
+  const { usuario, _id, ...datosActualizables } = data;
+
+  return await Torneo.findByIdAndUpdate(id, datosActualizables, {
+    new: true,
+    runValidators: true
+  });
 };
 
 export const deleteTorneo = async (id, user) => {

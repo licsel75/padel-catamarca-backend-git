@@ -4,6 +4,14 @@ const torneoSchema = new mongoose.Schema({
   nombre: { type: String, required: true },
   fechaInicio: { type: Date, required: true },
   fechaFin: { type: Date, required: true },
+  fechaLimiteInscripcion: { 
+    type: Date 
+  },
+  precioInscripcion: { 
+    type: Number, 
+    min: 0,
+    default: 0 
+  },
   clubes: [{ 
     type: mongoose.Schema.Types.ObjectId, 
     ref: 'Club', 
@@ -16,7 +24,6 @@ const torneoSchema = new mongoose.Schema({
   },
   categorias: [{ type: String }],
   auspiciantes: [{ type: String }],
-  //  NUEVO CAMPO
   premio: { 
     type: String, 
     maxLength: 50 

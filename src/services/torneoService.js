@@ -63,6 +63,7 @@ export const getTorneos = async (filtros) => {
   // Si filtran por categoría, uso $in porque 'categorias' es un array en el documento Torneo
   if (filtros.categoria) {
     query.categorias = { $in: [filtros.categoria] };
+    
   }
 
   // Lo mismo para clubes sede, ya que un torneo puede jugarse en múltiples complejos

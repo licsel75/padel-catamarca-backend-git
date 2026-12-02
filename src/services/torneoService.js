@@ -1,18 +1,13 @@
 import Torneo from '../models/Torneo.js';
 import Club from '../models/Club.js';
+import Favorito from '../models/Favorito.js';
 
 // Esta es la capa de servicios: acá vive toda la lógica de negocio pura y la interacción directa con Mongoose,
 // completamente desacoplada de Express (no conoce req ni res, solo recibe datos y devuelve resultados o lanza errores).
 
-
-
-
-
-
-
 export const createTorneo = async (data, userId) => {
   // 1. Integridad referencial
-  const clubesExisten = await Club.find({ '_id': { $in: data.clubes } });
+  const clubesExisten = await Club.find({ _id: { $in: data.clubes } });
   if (clubesExisten.length !== data.clubes.length) {
     throw new Error('Uno o más clubes no existen');
   }
@@ -47,15 +42,6 @@ export const createTorneo = async (data, userId) => {
   return nuevoTorneo;
 };
 
-
-
-
-
-
-
-
-
-
 export const getTorneos = async (filtros) => {
   // Construyo dinámicamente el objeto de consulta para MongoDB según los query params que lleguen
   let query = {};
@@ -63,7 +49,6 @@ export const getTorneos = async (filtros) => {
   // Si filtran por categoría, uso $in porque 'categorias' es un array en el documento Torneo
   if (filtros.categoria) {
     query.categorias = { $in: [filtros.categoria] };
-    
   }
 
   // Lo mismo para clubes sede, ya que un torneo puede jugarse en múltiples complejos
@@ -84,7 +69,7 @@ export const getTorneoById = async (id) => {
   const torneo = await Torneo.findById(id)
     .populate('clubes', 'nombre direccion')
     .populate('usuario', 'nombre email');
-    
+
   if (!torneo) throw new Error('Torneo no encontrado');
   return torneo;
 };
@@ -130,6 +115,9 @@ export const deleteTorneo = async (id, user) => {
   if (user.rol !== 'admin' && torneo.usuario.toString() !== user.id) {
     throw new Error('No tenés permiso para eliminar un torneo que no creaste');
   }
+
+  // Borrado en cascada: elimino todos los favoritos que apuntaban a este torneo
+  await Favorito.deleteMany({ torneo: id });
 
   return await Torneo.findByIdAndDelete(id);
 };

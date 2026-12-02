@@ -17,9 +17,17 @@ export const toggleFavorito = async (userId, torneoId) => {
 
 export const getMisFavoritos = async (userId) => {
   // Buscamos todos los favoritos del jugador y traemos los datos del torneo
-  return await Favorito.find({ jugador: userId })
-    .populate({
-      path: 'torneo',
-      populate: { path: 'clubes', select: 'nombre' } // Traemos también el nombre del club del torneo
-    });
+  const favoritos = await Favorito.find({ jugador: userId }).populate({
+    path: 'torneo',
+    populate: { path: 'clubes', select: 'nombre' }
+  });
+
+  // Detectamos registros huérfanos (torneos que fueron eliminados de la base) y los limpiamos de MongoDB
+  const huerfanosIds = favoritos.filter((f) => !f.torneo).map((f) => f._id);
+  if (huerfanosIds.length > 0) {
+    await Favorito.deleteMany({ _id: { $in: huerfanosIds } });
+  }
+
+  // Devolvemos únicamente los favoritos cuyo torneo sigue existiendo
+  return favoritos.filter((f) => f.torneo !== null);
 };

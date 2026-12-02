@@ -110,6 +110,7 @@ export const updateTorneo = async (id, data, user) => {
 export const deleteTorneo = async (id, user) => {
   const torneo = await Torneo.findById(id);
   if (!torneo) throw new Error('Torneo no encontrado');
+  
 
   // Aplico la misma regla de ownership que en la edición para proteger el borrado
   if (user.rol !== 'admin' && torneo.usuario.toString() !== user.id) {

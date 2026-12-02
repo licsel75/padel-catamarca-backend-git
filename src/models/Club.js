@@ -27,6 +27,11 @@ const clubSchema = new mongoose.Schema(
       default: '',
       trim: true
     },
+    reservarTurno: {
+      type: String,
+      default: '',
+      trim: true
+    },
     sitioWeb: {
       type: String,
       default: '',

@@ -1,6 +1,6 @@
 import * as profesorService from '../services/profesorService.js';
 
-// 1. Obtener todos los perfiles (Público)
+//  Obtener todos los perfiles (Público)
 export const getAll = async (req, res) => {
   try {
     const perfiles = await profesorService.getPerfilesActivos();
@@ -10,7 +10,7 @@ export const getAll = async (req, res) => {
   }
 };
 
-// 2. Obtener el perfil del profesor logueado
+//  Obtener el perfil del profesor logueado
 export const getMiPerfil = async (req, res) => {
   try {
     const perfil = await profesorService.getMiPerfil(req.user.id);
@@ -20,7 +20,7 @@ export const getMiPerfil = async (req, res) => {
   }
 };
 
-// 3. Crear o actualizar el perfil
+//  Crear o actualizar el perfil
 export const guardarPerfil = async (req, res) => {
   try {
     const perfil = await profesorService.guardarMiPerfil(req.body, req.user);
@@ -30,7 +30,7 @@ export const guardarPerfil = async (req, res) => {
   }
 };
 
-// 4. Eliminar perfil
+// Eliminar perfil
 export const remove = async (req, res) => {
   try {
     await profesorService.eliminarPerfil(req.params.id, req.user);
@@ -42,7 +42,7 @@ export const remove = async (req, res) => {
 
 
 
-//  5. NUEVA FUNCIÓN: Destacar/Quitar Destacado (Solo Admin) 
+//  NUEVA FUNCIÓN: Destacar/Quitar Destacado (Solo Admin) 
 export const toggleDestacado = async (req, res) => {
   try {
     const perfil = await profesorService.toggleDestacadoProfesor(req.params.id, req.user);
@@ -52,5 +52,21 @@ export const toggleDestacado = async (req, res) => {
     });
   } catch (error) {
     res.status(403).json({ error: error.message });
+  }
+};
+
+
+// ACTUALIZAR ANUNCIO POR ID (Exclusivo Admin)
+export const actualizarProfesorPorAdmin = async (req, res) => {
+  try {
+    const perfilActualizado = await profesorService.actualizarPerfilPorAdmin(
+      req.params.id,
+      req.body,
+      req.user
+    );
+    res.json({ mensaje: 'Anuncio actualizado con éxito', perfil: perfilActualizado });
+  } catch (error) {
+    const status = error.message.includes('Solo un administrador') ? 403 : 400;
+    res.status(status).json({ error: error.message });
   }
 };

@@ -96,3 +96,35 @@ export const toggleDestacadoProfesor = async (id, user) => {
   
   return perfil;
 };
+
+// ACTUALIZAR ANUNCIO POR ID (Exclusivo Admin)
+export const actualizarPerfilPorAdmin = async (id, data, user) => {
+  if (user.rol !== 'admin') {
+    throw new Error('Solo un administrador puede editar anuncios de otros profesores');
+  }
+
+  const perfil = await PerfilProfesor.findById(id);
+  if (!perfil) {
+    throw new Error('Anuncio de profesor no encontrado');
+  }
+
+  perfil.titulo = data.titulo;
+  perfil.estudios = data.estudios || '';
+  perfil.clubes = data.clubes || [];
+  perfil.niveles = data.niveles || [];
+  perfil.diasHorarios = data.diasHorarios;
+  perfil.telefono = data.telefono;
+  perfil.descripcion = data.descripcion || '';
+
+  if (data.activo !== undefined) {
+    perfil.activo = Boolean(data.activo);
+  }
+
+  // Actualizamos también el estado de destacado cuando lo envía el administrador
+  if (data.esDestacado !== undefined) {
+    perfil.esDestacado = Boolean(data.esDestacado);
+  }
+
+  await perfil.save();
+  return perfil;
+};

@@ -3,11 +3,16 @@ import Club from '../models/Club.js';
 // Crear un club (máximo 5 para organizadores/dueños, ilimitado para admin)
 export const createClub = async (data, user) => {
   if (user.rol !== 'admin') {
+    
     const cantidadClubes = await Club.countDocuments({ usuario: user.id });
-    if (cantidadClubes >= 5) {
-      throw new Error('Alcanzaste el límite máximo de 5 clubes permitidos por organizador.');
+    if (cantidadClubes >= 10) {
+      throw new Error('Alcanzaste el límite máximo de 10 clubes permitidos por organizador.');
     }
   }
+
+
+
+
 
   // Solo un administrador puede asignar el estado de Sponsor
   const datosLimpios = { ...data };

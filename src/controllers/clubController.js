@@ -2,12 +2,20 @@ import * as clubService from '../services/clubService.js';
 
 export const create = async (req, res) => {
   try {
+    // Toma el body (datos del formulario) y req.user (inyectado por el middleware protect)   
     const club = await clubService.createClub(req.body, req.user);
+    // Devuelve estado HTTP 201 (Created) con el club recién guardado en formato JSON  
     res.status(201).json(club);
   } catch (error) {
+    // Si el servicio lanza un error de negocio (ej: falta de permisos o límite alcanzado), responde 400   
     res.status(400).json({ error: error.message });
   }
 };
+
+
+
+
+
 
 export const getAll = async (req, res) => {
   try {

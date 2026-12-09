@@ -106,10 +106,13 @@ Frontend (Netlify): https://catamarcapadel.netlify.app/
 
 ℹ️ El Backend en Render puede tardar ~50 segundos en despertar si estuvo inactivo (plan gratuito).
 
-🔐 Credenciales de Prueba
-Email: admin@padel.com
 
-Contraseña: admin123
+
+## 🔐 Usuarios de Prueba
+
+* **Usuario Demo (Rol Jugador):** `demo.jugador@padel.com` / `Demo1234`
+* **Administrador:** *(Credenciales enviadas por privado al equipo docente por seguridad en producción).*
+
 
 ⚠️ Estas credenciales corresponden únicamente al entorno de demo. En un despliegue real deben cambiarse antes de publicar.
 

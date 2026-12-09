@@ -3,29 +3,38 @@ import Club from '../models/Club.js';
 // Crear un club (máximo 5 para organizadores/dueños, ilimitado para admin)
 export const createClub = async (data, user) => {
   if (user.rol !== 'admin') {
-    
+
     const cantidadClubes = await Club.countDocuments({ usuario: user.id });
     if (cantidadClubes >= 10) {
       throw new Error('Alcanzaste el límite máximo de 10 clubes permitidos por organizador.');
     }
   }
 
-
-
-
-
   // Solo un administrador puede asignar el estado de Sponsor
   const datosLimpios = { ...data };
   if (user.rol !== 'admin') {
     delete datosLimpios.esSponsor;
   }
-
+  // recien acá craamos el documeno asincrónicamne medaite create
   const nuevoClub = await Club.create({
     ...datosLimpios,
     usuario: user.id
   });
   return nuevoClub;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Obtener todos los clubes (ordenados poniendo los Sponsors primeros)
 export const getClubes = async (filtros = {}) => {

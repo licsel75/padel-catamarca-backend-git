@@ -1,20 +1,20 @@
 import { Router } from 'express';
 import * as profesorController from '../controllers/profesorController.js';
 import { protect } from '../middlewares/authMiddleware.js';
+import { authorize } from '../middlewares/roleMiddleware.js';
 
 const router = Router();
 
-// Ruta pública: cualquier visitante puede ver el directorio de profesores
+// Ruta pública: cualquier visitante puede consultar el directorio de profesores
 router.get('/', profesorController.getAll);
 
-// Rutas protegidas: verifico que el usuario esté autenticado con JWT;
-// la validación de rol y aprobación se resuelve dentro de profesorService
-router.get('/mi-perfil', protect, profesorController.getMiPerfil);
-router.post('/mi-perfil', protect, profesorController.guardarPerfil);
-router.delete('/:id', protect, profesorController.remove);
+// Rutas protegidas: solo profesores aprobados y administradores pueden gestionar su perfil
+router.get('/mi-perfil', protect, authorize('profesor', 'admin'), profesorController.getMiPerfil);
+router.post('/mi-perfil', protect, authorize('profesor', 'admin'), profesorController.guardarPerfil);
+router.delete('/:id', protect, authorize('profesor', 'admin'), profesorController.remove);
 
-// Rutas de Administrador
-router.put('/:id/destacar', protect, profesorController.toggleDestacado);
-router.put('/:id', protect, profesorController.actualizarProfesorPorAdmin);
+// Rutas administrativas: exclusivas para el rol admin
+router.put('/:id/destacar', protect, authorize('admin'), profesorController.toggleDestacado);
+router.put('/:id', protect, authorize('admin'), profesorController.actualizarProfesorPorAdmin);
 
 export default router;

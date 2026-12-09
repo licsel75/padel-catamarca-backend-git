@@ -1,5 +1,7 @@
 import * as clubService from '../services/clubService.js';
 
+
+
 export const create = async (req, res) => {
   try {
     // Toma el body (datos del formulario) y req.user (inyectado por el middleware protect)   
@@ -11,6 +13,7 @@ export const create = async (req, res) => {
     res.status(400).json({ error: error.message });
   }
 };
+
 
 
 
